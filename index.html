@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Mitosis Runner</title>
+<style>
+body { font-family: Arial; text-align: center; background:#1b263b; color:white; }
+.screen { display:none; }
+.active { display:block; }
+#game { width:600px; height:350px; background:#eaeaea; margin:auto; position:relative; overflow:hidden; }
+#player { width:60px; height:20px; background:#3a86ff; position:absolute; bottom:10px; left:270px; }
+.item { width:50px; height:20px; position:absolute; top:0; }
+.good { background:#2ecc71; }
+.bad { background:#e63946; }
+</style>
+</head>
+<body>
+
+<div id="start" class="screen active">
+<h1>🧫 Mitosis Runner</h1>
+<button onclick="startGame()">Start</button>
+</div>
+
+<div id="play" class="screen">
+<p>Points: <span id="points">0</span> ⭐ <span id="stars">0</span> | Level <span id="level">1</span> | ⏱ <span id="time">30</span></p>
+<div id="game">
+<div id="player"></div>
+</div>
+</div>
+
+<div id="end" class="screen">
+<h1>Cell Division Complete!</h1>
+<p>Points: <span id="fp"></span></p>
+<p>Stars: <span id="fs"></span></p>
+<button onclick="location.reload()">Restart</button>
+</div>
+
+<script>
+let p=0,s=0,l=1,t=30;
+const game=document.getElementById("game");
+const player=document.getElementById("player");
+
+document.addEventListener("mousemove",e=>{
+ let r=game.getBoundingClientRect();
+ let x=e.clientX-r.left-30;
+ if(x>0&&x<540) player.style.left=x+"px";
+});
+
+function startGame(){
+ switchScr("play");
+ spawn();
+ timer=setInterval(()=>{
+  t--; time.innerText=t;
+  if(t%10==0) l++, level.innerText=l;
+  if(t<=0) end();
+ },1000);
+}
+
+function spawn(){
+ setInterval(()=>{
+  let i=document.createElement("div");
+  let good=Math.random()>0.3;
+  i.className="item "+(good?"good":"bad");
+  i.style.left=Math.random()*550+"px";
+  game.appendChild(i);
+  let fall=setInterval(()=>{
+   i.style.top=i.offsetTop+(2+l)+"px";
+   if(i.offsetTop>300){
+    if(collide(i)){
+     if(good){p+=10;s++}else p-=5;
+     points.innerText=p; stars.innerText=s;
+    }
+    clearInterval(fall); i.remove();
+   }
+  },20);
+ },800);
+}
+
+function collide(i){
+ return !(player.offsetLeft>i.offsetLeft+50||
+ player.offsetLeft+60<i.offsetLeft||
+ player.offsetTop>i.offsetTop+20||
+ player.offsetTop+20<i.offsetTop);
+}
+
+function end(){
+ fp.innerText=p; fs.innerText=s;
+ switchScr("end");
+}
+
+function switchScr(id){
+ document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+</script>
+</body>
+</html>
